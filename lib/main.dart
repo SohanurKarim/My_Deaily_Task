@@ -587,22 +587,162 @@
 // }
 //
 //
+// import 'package:flutter/material.dart';
+// import 'pages/task_home_page.dart';
+//
+// void main() {
+//   runApp(const MyApp());
+// }
+//
+// class MyApp extends StatelessWidget {
+//   const MyApp({super.key});
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return const MaterialApp(
+//       title: 'Daily Task Tracker',
+//       debugShowCheckedModeBanner: false,
+//       home: TaskHomePage(),
+//     );
+//   }
+// }
 import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'pages/splash_screen.dart';
 import 'pages/task_home_page.dart';
+import 'utils/user_storage.dart';
 
-void main() {
-  runApp(const MyApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Check if user info exists
+  final hasUserInfo = await UserStorage.hasUserInfo();
+
+  // Initialize local notifications
+  final notifications = FlutterLocalNotificationsPlugin();
+  const settings = InitializationSettings(
+    android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+  );
+  await notifications.initialize(settings);
+
+  // Run app
+  runApp(MyApp(showSplash: !hasUserInfo));
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class MyApp extends StatefulWidget {
+  final bool showSplash;
+  const MyApp({super.key, this.showSplash = true}); // default = true
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  ThemeMode _themeMode = ThemeMode.light;
+
+  void toggleTheme() {
+    setState(() {
+      _themeMode =
+      _themeMode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
+    return MaterialApp(
       title: 'Daily Task Tracker',
       debugShowCheckedModeBanner: false,
-      home: TaskHomePage(),
+      themeMode: _themeMode,
+      theme: ThemeData.light(),
+      darkTheme: ThemeData.dark(),
+      home: widget.showSplash
+          ? SplashScreen(onSetupComplete: () => setState(() {}))
+          : TaskHomePage(toggleTheme: toggleTheme),
     );
   }
 }
+
+// import 'package:flutter/material.dart';
+// import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+// import 'pages/splash_screen.dart';
+// import 'pages/task_home_page.dart';
+// import 'pages/user_info_page.dart';
+// import 'utils/user_storage.dart';
+//
+// void main() async {
+//   WidgetsFlutterBinding.ensureInitialized();
+//
+//   // Check if user info exists
+//   final hasUserInfo = await UserStorage.hasUserInfo();
+//
+//   // Initialize local notifications
+//   final notifications = FlutterLocalNotificationsPlugin();
+//   const settings = InitializationSettings(
+//     android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+//   );
+//   await notifications.initialize(settings);
+//
+//   runApp(MyApp(hasUserInfo: hasUserInfo, notifications: notifications));
+// }
+//
+// class MyApp extends StatefulWidget {
+//   final bool hasUserInfo;
+//   final FlutterLocalNotificationsPlugin notifications;
+//   const MyApp({super.key, required this.hasUserInfo, required this.notifications});
+//
+//   @override
+//   State<MyApp> createState() => _MyAppState();
+// }
+//
+// class _MyAppState extends State<MyApp> {
+//   ThemeMode _themeMode = ThemeMode.light;
+//
+//   void toggleTheme() {
+//     setState(() {
+//       _themeMode = _themeMode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
+//     });
+//   }
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return MaterialApp(
+//       title: 'Daily Task Tracker',
+//       debugShowCheckedModeBanner: false,
+//       themeMode: _themeMode,
+//       theme: ThemeData.light(),
+//       darkTheme: ThemeData.dark(),
+//       home: SplashScreen(
+//         onSetupComplete: () async {
+//           if (!widget.hasUserInfo) {
+//             // First-time: go to user registration
+//             Navigator.pushReplacement(
+//               context,
+//               MaterialPageRoute(
+//                 builder: (_) => UserInfoPage(
+//                   onSave: () async {
+//                     // Here you can request notification permission if needed
+//                     Navigator.pushReplacement(
+//                       context,
+//                       MaterialPageRoute(
+//                         builder: (_) => TaskHomePage(toggleTheme: toggleTheme),
+//                       ),
+//                     );
+//                   },
+//                 ),
+//               ),
+//             );
+//           } else {
+//             // Already registered: go straight to TaskHomePage
+//             Navigator.pushReplacement(
+//               context,
+//               MaterialPageRoute(
+//                 builder: (_) => TaskHomePage(toggleTheme: toggleTheme),
+//               ),
+//             );
+//           }
+//         },
+//       ),
+//     );
+//   }
+// }
+
