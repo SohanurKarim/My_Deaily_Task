@@ -620,6 +620,7 @@ class _TaskHomePageState extends State<TaskHomePage> {
     final ccEmail = user?.ccEmail ?? 'mzrahman@shakti.org.bd';
     final greeting = user?.greeting ?? 'Respected Vaia,';
     final userName = user?.name ?? 'User'; // Get user name for subject
+    final userEin = user?.ein ?? 'EIN'; // Get user EIN for subject
 
     final selectedIndices = _selectedTasks.entries
         .where((entry) => entry.value)
@@ -652,7 +653,7 @@ class _TaskHomePageState extends State<TaskHomePage> {
         ..writeln('---------------------------------------\n');
     }
 
-    final subject = Uri.encodeComponent('Daily Task Report of ($userName)');
+    final subject = Uri.encodeComponent('Daily Task Report of ($userName - $userEin)');
     final body = Uri.encodeComponent(buffer.toString());
     final mailtoLink = 'mailto:$bossEmail?cc=$ccEmail&subject=$subject&body=$body';
 
@@ -668,61 +669,6 @@ class _TaskHomePageState extends State<TaskHomePage> {
       );
     }
   }
-
-  // Future<void> _sendMail() async {
-  //   final user = await UserStorage.getUserInfo();
-  //   final bossEmail = user?.supervisorEmail ?? 'msrahman@shakti.org.bd';
-  //   final ccEmail = user?.ccEmail ?? 'mzrahman@shakti.org.bd';
-  //   final greeting = user?.greeting ?? 'Respected Vaia,';
-  //
-  //   final selectedIndices = _selectedTasks.entries
-  //       .where((entry) => entry.value)
-  //       .map((entry) => entry.key)
-  //       .toList();
-  //
-  //   if (selectedIndices.isEmpty) {
-  //     ScaffoldMessenger.of(context).showSnackBar(
-  //       const SnackBar(content: Text('Select at least one task!')),
-  //     );
-  //     return;
-  //   }
-  //
-  //   final buffer = StringBuffer()
-  //     ..writeln(greeting);
-  //    // ..writeln("I hope you're doing well. Below is a summary of my daily tasks:\n");
-  //
-  //   for (final i in selectedIndices) {
-  //     if (i < 0 || i >= _taskList.length) continue;
-  //     final t = _taskList[i];
-  //     final days = DateTime.now().difference(t.timestamp).inDays;
-  //
-  //     buffer
-  //       ..writeln('🕒 Date: ${t.timestamp.toLocal()}')
-  //       ..writeln('📋 Task: ${t.task}')
-  //       ..writeln('👥 Team Member: ${t.teamMember}')
-  //       ..writeln('📈 Work Status: ${t.status}%')
-  //       ..writeln('✅ Progress: ${t.progress}')
-  //       ..writeln('🗓 Working Days Count From Start : $days')
-  //       ..writeln('🗒 Remarks: ${t.remarks}')
-  //       ..writeln('---------------------------------------\n');
-  //   }
-  //
-  //   final subject = Uri.encodeComponent('Daily Task Report');
-  //   final body = Uri.encodeComponent(buffer.toString());
-  //   final mailtoLink = 'mailto:$bossEmail?cc=$ccEmail&subject=$subject&body=$body';
-  //
-  //   try {
-  //     final launched = await launchUrlString(
-  //       mailtoLink,
-  //       mode: LaunchMode.externalApplication,
-  //     );
-  //     if (!launched) throw 'No email app found';
-  //   } catch (e) {
-  //     ScaffoldMessenger.of(context).showSnackBar(
-  //       SnackBar(content: Text('Could not open email client: $e')),
-  //     );
-  //   }
-  // }
 
   Future<void> _clearAllTasks() async {
     final confirm = await showDialog<bool>(

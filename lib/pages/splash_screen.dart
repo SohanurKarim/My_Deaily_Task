@@ -3,7 +3,13 @@ import 'user_info_page.dart';
 
 class SplashScreen extends StatefulWidget {
   final VoidCallback onSetupComplete;
-  const SplashScreen({super.key, required this.onSetupComplete});
+  final VoidCallback toggleTheme;
+
+  const SplashScreen({
+    super.key,
+    required this.onSetupComplete,
+    required this.toggleTheme,
+  });
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -13,11 +19,16 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
+
+    // Wait 2 seconds, then navigate to UserInfoPage
     Future.delayed(const Duration(seconds: 2), () {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (_) => UserInfoPage(onSave: widget.onSetupComplete),
+          builder: (_) => UserInfoPage(
+            onSave: widget.onSetupComplete,
+            toggleTheme: widget.toggleTheme,
+          ),
         ),
       );
     });

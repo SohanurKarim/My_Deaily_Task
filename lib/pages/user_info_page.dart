@@ -4,7 +4,13 @@ import 'task_home_page.dart';
 
 class UserInfoPage extends StatefulWidget {
   final VoidCallback onSave;
-  const UserInfoPage({super.key, required this.onSave});
+  final VoidCallback toggleTheme;
+
+  const UserInfoPage({
+    super.key,
+    required this.onSave,
+    required this.toggleTheme,
+  });
 
   @override
   State<UserInfoPage> createState() => _UserInfoPageState();
@@ -20,8 +26,9 @@ class _UserInfoPageState extends State<UserInfoPage> {
   final _ccEmail = TextEditingController();
   final _greeting = TextEditingController(text: "Respected Vaia,");
 
-  void _save() async {
+  Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
+
     final user = UserInfo(
       name: _name.text,
       ein: _ein.text,
@@ -31,20 +38,26 @@ class _UserInfoPageState extends State<UserInfoPage> {
       ccEmail: _ccEmail.text,
       greeting: _greeting.text,
     );
+
     await UserStorage.saveUserInfo(user);
     widget.onSave();
+
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => const TaskHomePage()),
+      MaterialPageRoute(
+        builder: (_) => TaskHomePage(toggleTheme: widget.toggleTheme),
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-     // backgroundColor: Colors.grey[100],
       appBar: AppBar(
-        title: const Text('User Information',style: TextStyle(color: Colors.white),),
+        title: const Text(
+          'User Information',
+          style: TextStyle(color: Colors.white),
+        ),
         centerTitle: true,
         flexibleSpace: Container(
           decoration: const BoxDecoration(
@@ -150,11 +163,11 @@ class _UserInfoPageState extends State<UserInfoPage> {
           ),
           filled: true,
           fillColor: Colors.white.withOpacity(0.8),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          contentPadding:
+          const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         ),
         validator: (v) => v == null || v.isEmpty ? 'Enter $label' : null,
       ),
     );
   }
 }
-
