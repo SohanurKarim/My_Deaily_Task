@@ -1,37 +1,40 @@
 import 'package:flutter/material.dart';
 import 'user_info_page.dart';
+import 'task_home_page.dart';
 
-class SplashScreen extends StatefulWidget {
-  final VoidCallback onSetupComplete;
+class SplashScreenWrapper extends StatefulWidget {
+  final bool hasUserInfo;
   final VoidCallback toggleTheme;
 
-  const SplashScreen({
+  const SplashScreenWrapper({
     super.key,
-    required this.onSetupComplete,
+    required this.hasUserInfo,
     required this.toggleTheme,
   });
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  State<SplashScreenWrapper> createState() => _SplashScreenWrapperState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenWrapperState extends State<SplashScreenWrapper> {
   @override
   void initState() {
     super.initState();
+    _navigateAfterSplash();
+  }
 
-    // Wait 2 seconds, then navigate to UserInfoPage
-    Future.delayed(const Duration(seconds: 2), () {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (_) => UserInfoPage(
-            onSave: widget.onSetupComplete,
-            toggleTheme: widget.toggleTheme,
-          ),
-        ),
-      );
-    });
+  Future<void> _navigateAfterSplash() async {
+    await Future.delayed(const Duration(seconds: 2));
+
+    if (!mounted) return;
+
+    final nextPage = widget.hasUserInfo
+        ? TaskHomePage(toggleTheme: widget.toggleTheme)
+        : UserInfoPage(toggleTheme: widget.toggleTheme);
+
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => nextPage),
+    );
   }
 
   @override

@@ -499,6 +499,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:my_task/pages/user_info_update.dart';
 import 'package:url_launcher/url_launcher_string.dart';
+import '../models/userInfo_model.dart';
 import '../utils/user_storage.dart' show UserStorage, UserInfo;
 import '../widgets/task_form.dart';
 import '../widgets/task_list.dart' as tl;
